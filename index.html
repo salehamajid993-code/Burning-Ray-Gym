@@ -200,7 +200,7 @@
             </h1>
 
             <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
-              Book your evening workout slot, free trial, or membership at <strong class="text-white">Burning Ray - Gym & Wellness</strong> (Sulagna Marriage Hall, nearby Indraprastha More, Berhampore). Every booking sends full details &amp; payment status (<strong class="text-emerald-400">Paid</strong> or <strong class="text-amber-300">Pay at Reception / Pending</strong>) straight to WhatsApp.
+              Book your evening workout slot, free trial, or membership at <strong class="text-white">Burning Ray - Gym & Wellness</strong> (Sulagna Marriage Hall, nearby Indraprastha More, Berhampore). Every enrollment sends complete booking details straight to the owner's WhatsApp.
             </p>
 
             <!-- Quick Zone Jump Chips -->
@@ -256,7 +256,7 @@
           <span class="text-xs font-bold uppercase tracking-wider text-brand-orange">Zone 1 • Entry, Free Trial & Slot Booking</span>
           <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase text-white mt-0.5">Book Workout Slot, Free Trial or Plan</h2>
         </div>
-        <p class="text-xs text-slate-400">No online gateway needed • Booking + Payment Status goes directly to WhatsApp</p>
+        <p class="text-xs text-slate-400">Payment handled directly by owner • Complete enrollment details sent to WhatsApp</p>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -387,27 +387,6 @@
                 <div>
                   <label for="memberAge" class="block text-xs font-semibold text-slate-300 mb-1">Age (Optional)</label>
                   <input type="number" id="memberAge" min="14" max="85" placeholder="24" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-surface border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange" />
-                </div>
-              </div>
-
-              <!-- Payment Status Choice (Reported Clearly on WhatsApp) -->
-              <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Payment Status (Sent to WhatsApp)</label>
-                <div class="grid grid-cols-2 gap-2.5">
-                  <label class="cursor-pointer">
-                    <input type="radio" name="paymentStatus" value="Paid" class="peer sr-only" />
-                    <div class="p-3 rounded-xl border border-slate-700 bg-brand-surface peer-checked:border-emerald-400 peer-checked:bg-emerald-500/10 transition text-center">
-                      <div class="text-xs font-bold text-emerald-400"><i class="fa-solid fa-circle-check mr-1"></i>Paid</div>
-                      <div class="text-[11px] text-slate-400 mt-0.5">Already settled / UPI</div>
-                    </div>
-                  </label>
-                  <label class="cursor-pointer">
-                    <input type="radio" name="paymentStatus" value="Not Paid (Pay at Reception)" checked class="peer sr-only" />
-                    <div class="p-3 rounded-xl border border-slate-700 bg-brand-surface peer-checked:border-brand-amber peer-checked:bg-amber-500/10 transition text-center">
-                      <div class="text-xs font-bold text-amber-300"><i class="fa-solid fa-clock mr-1"></i>Not Paid Yet</div>
-                      <div class="text-[11px] text-slate-400 mt-0.5">Pay at front desk</div>
-                    </div>
-                  </label>
                 </div>
               </div>
 
@@ -734,20 +713,20 @@
     <!-- Top KPI Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="bg-brand-card border border-slate-800 rounded-2xl p-4">
-        <span class="text-xs text-slate-400">Total Bookings</span>
+        <span class="text-xs text-slate-400">Total Enrollments</span>
         <div id="kpiTotalBookings" class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">0</div>
       </div>
       <div class="bg-brand-card border border-slate-800 rounded-2xl p-4">
-        <span class="text-xs text-slate-400">Checked-In Today</span>
+        <span class="text-xs text-slate-400">Checked-In</span>
         <div id="kpiCheckedIn" class="font-display text-2xl sm:text-3xl font-bold text-emerald-400 mt-1">0</div>
       </div>
       <div class="bg-brand-card border border-slate-800 rounded-2xl p-4">
-        <span class="text-xs text-slate-400">Paid Bookings</span>
-        <div id="kpiPaidCount" class="font-display text-2xl sm:text-3xl font-bold text-brand-amber mt-1">0</div>
+        <span class="text-xs text-slate-400">Slots & Plans Booked</span>
+        <div id="kpiPlansBooked" class="font-display text-2xl sm:text-3xl font-bold text-brand-amber mt-1">0</div>
       </div>
       <div class="bg-brand-card border border-slate-800 rounded-2xl p-4">
-        <span class="text-xs text-slate-400">Pay at Reception / Pending</span>
-        <div id="kpiUnpaidCount" class="font-display text-2xl sm:text-3xl font-bold text-rose-400 mt-1">0</div>
+        <span class="text-xs text-slate-400">Free Trials</span>
+        <div id="kpiTrialsBooked" class="font-display text-2xl sm:text-3xl font-bold text-sky-400 mt-1">0</div>
       </div>
     </div>
 
@@ -783,7 +762,7 @@
         <div class="bg-brand-card border border-slate-800 rounded-2xl p-5 shadow-xl">
           <h3 class="font-display text-lg uppercase font-bold text-white mb-4 flex items-center gap-2">
             <i class="fa-solid fa-table-list text-brand-orange"></i>
-            <span>Bookings & Payment Status Log</span>
+            <span>Enrollment & Booking Tracker</span>
           </h3>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -791,8 +770,8 @@
                 <tr class="border-b border-slate-800 text-slate-400">
                   <th class="py-2.5 pr-3">Pass ID</th>
                   <th class="py-2.5 px-3">Member</th>
-                  <th class="py-2.5 px-3">Slot / Plan</th>
-                  <th class="py-2.5 px-3">Payment Status</th>
+                  <th class="py-2.5 px-3">Slot / Plan & Goal</th>
+                  <th class="py-2.5 px-3">Booked At</th>
                   <th class="py-2.5 px-3">Check-In</th>
                   <th class="py-2.5 pl-3 text-right no-print">Action</th>
                 </tr>
@@ -893,8 +872,8 @@
           <span id="modalDateFocus" class="font-medium text-slate-300 text-right"></span>
         </div>
         <div class="flex justify-between gap-2">
-          <span class="text-slate-400">Payment Status:</span>
-          <span id="modalPaymentStatus" class="font-bold"></span>
+          <span class="text-slate-400">Phone:</span>
+          <span id="modalMemberPhone" class="font-medium text-emerald-300 text-right"></span>
         </div>
       </div>
 
@@ -1443,7 +1422,7 @@
 
     function buildWhatsAppBookingUrl(booking) {
       const lines = [
-        `*${state.settings.gymName || DEFAULT_SETTINGS.gymName} — New Booking*`,
+        `*${state.settings.gymName || DEFAULT_SETTINGS.gymName} — New Enrollment / Booking*`,
         `Pass ID: *${booking.id}*`,
         `Member Name: *${booking.name}*`,
         `Phone / WhatsApp: ${booking.phone}`,
@@ -1451,8 +1430,8 @@
         `Slot / Plan: ${booking.detail}`,
         `Booking Date: ${booking.date}`,
         `Goal / Focus: ${booking.focus}`,
-        `Amount: ${booking.amount === 0 ? 'FREE' : '₹' + booking.amount}`,
-        `Payment Status: *${booking.paymentStatus}*`,
+        `Fee / Value: ${booking.amount === 0 ? 'FREE Trial' : '₹' + booking.amount}`,
+        `Booked Time: ${booking.createdAt}`,
         booking.note ? `Note: ${booking.note}` : '',
         `Address: 50, Main, AC Rd, Near Indraprastha More, Berhampore`,
       ].filter(Boolean);
@@ -1473,8 +1452,6 @@
       const age = document.getElementById('memberAge').value.trim();
       const note = document.getElementById('memberNote').value.trim();
       const dateVal = document.getElementById('bookingDate').value || getTodayISO();
-      const paymentRadio = document.querySelector('input[name="paymentStatus"]:checked');
-      const paymentStatus = paymentRadio ? paymentRadio.value : 'Not Paid (Pay at Reception)';
 
       if (!name || !phone) {
         showToast('Please enter your Name and Phone / WhatsApp number.', 'error');
@@ -1486,6 +1463,7 @@
 
       const booking = {
         id: passId,
+        mode: state.mode,
         name,
         phone,
         age,
@@ -1494,7 +1472,6 @@
         detail: info.detail,
         focus: state.focus,
         amount: info.amount,
-        paymentStatus,
         note,
         checkedIn: false,
         createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -1512,12 +1489,7 @@
       document.getElementById('modalMemberName').textContent = booking.name;
       document.getElementById('modalBookingDetail').textContent = `${booking.detail} (${booking.amount === 0 ? 'FREE' : '₹' + booking.amount})`;
       document.getElementById('modalDateFocus').textContent = `${booking.date} • ${booking.focus}`;
-
-      const payEl = document.getElementById('modalPaymentStatus');
-      payEl.textContent = booking.paymentStatus;
-      payEl.className = booking.paymentStatus === 'Paid'
-        ? 'font-bold text-emerald-400'
-        : 'font-bold text-amber-300';
+      document.getElementById('modalMemberPhone').textContent = booking.phone;
 
       const waBtn = document.getElementById('modalWhatsAppBtn');
       waBtn.onclick = () => window.open(waUrl, '_blank', 'noopener,noreferrer');
@@ -1528,14 +1500,13 @@
         name: booking.name,
         phone: booking.phone,
         detail: booking.detail,
-        paymentStatus: booking.paymentStatus,
       }), 168);
 
       document.getElementById('passModal').classList.remove('hidden');
       document.getElementById('bookingForm').reset();
       document.getElementById('bookingDate').value = dateVal;
       updateSummary();
-      showToast(`Booking saved (${booking.id}) • Payment: ${paymentStatus}`);
+      showToast(`Enrollment saved (${booking.id}) • Opening WhatsApp...`);
 
       window.open(waUrl, '_blank', 'noopener,noreferrer');
     }
@@ -1600,18 +1571,7 @@
       item.checkedIn = true;
       await saveState();
       renderAdminDashboard();
-      showToast(`${item.name} (${item.id}) checked in! Payment: ${item.paymentStatus}`);
-    }
-
-    async function togglePaymentStatus(passId) {
-      const item = state.bookings.find((b) => b.id === passId);
-      if (!item) return;
-      item.paymentStatus = item.paymentStatus === 'Paid'
-        ? 'Not Paid (Pay at Reception)'
-        : 'Paid';
-      await saveState();
-      renderAdminDashboard();
-      showToast(`${item.id} payment status updated to ${item.paymentStatus}`);
+      showToast(`${item.name} (${item.id}) checked in!`);
     }
 
     function verifyPassById() {
@@ -1628,13 +1588,13 @@
     function renderAdminDashboard() {
       const total = state.bookings.length;
       const checkedIn = state.bookings.filter((b) => b.checkedIn).length;
-      const paidCount = state.bookings.filter((b) => b.paymentStatus === 'Paid').length;
-      const unpaidCount = total - paidCount;
+      const trialsCount = state.bookings.filter((b) => b.mode === 'trial' || b.amount === 0).length;
+      const plansOrSlotsCount = total - trialsCount;
 
       document.getElementById('kpiTotalBookings').textContent = total;
       document.getElementById('kpiCheckedIn').textContent = checkedIn;
-      document.getElementById('kpiPaidCount').textContent = paidCount;
-      document.getElementById('kpiUnpaidCount').textContent = unpaidCount;
+      document.getElementById('kpiPlansBooked').textContent = plansOrSlotsCount;
+      document.getElementById('kpiTrialsBooked').textContent = trialsCount;
 
       const today = getTodayISO();
       const slots = getEveningSlots();
@@ -1657,9 +1617,7 @@
 
       const tbody = document.getElementById('bookingsTableBody');
       tbody.innerHTML = total
-        ? state.bookings.map((b) => {
-          const isPaid = b.paymentStatus === 'Paid';
-          return `
+        ? state.bookings.map((b) => `
             <tr>
               <td class="py-3 pr-3 font-mono font-bold text-brand-amber">${b.id}</td>
               <td class="py-3 px-3">
@@ -1668,17 +1626,9 @@
               </td>
               <td class="py-3 px-3">
                 <div class="text-slate-200">${b.detail}</div>
-                <div class="text-[11px] text-slate-400">${b.date} • ${b.focus}</div>
+                <div class="text-[11px] text-slate-400">${b.date} • ${b.focus}${b.note ? ` • ${b.note}` : ''}</div>
               </td>
-              <td class="py-3 px-3">
-                <button type="button" onclick="togglePaymentStatus('${b.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${
-                  isPaid
-                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                    : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                }">
-                  ${isPaid ? 'Paid' : 'Not Paid / Reception'}
-                </button>
-              </td>
+              <td class="py-3 px-3 text-xs text-slate-300">${b.createdAt || '-'}</td>
               <td class="py-3 px-3">
                 ${b.checkedIn
                   ? '<span class="text-xs font-semibold text-emerald-400"><i class="fa-solid fa-check mr-1"></i>In</span>'
@@ -1690,9 +1640,8 @@
                   : '<span class="text-xs text-slate-500">Verified</span>'}
               </td>
             </tr>
-          `;
-        }).join('')
-        : `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">No bookings yet. New member admissions & slot bookings will appear here automatically.</td></tr>`;
+          `).join('')
+        : `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">No enrollments yet. New bookings & admissions will appear here automatically.</td></tr>`;
 
       const mntList = document.getElementById('maintenanceLogList');
       mntList.innerHTML = state.maintenance.length
