@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Burning Ray - Gym & Wellness | QR Slot & Membership Booking</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Oswald -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- QRCode.js CDN for Real Dynamic QR Generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Oswald', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#0B0D12',
+              card: '#131722',
+              surface: '#1C2232',
+              orange: '#FF5722',
+              amber: '#FF9800',
+              crimson: '#E11D48'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar & print helper */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0D12; }
+    ::-webkit-scrollbar-thumb { background: #2D3548; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #FF5722; }
+
+    .fire-gradient {
+      background: linear-gradient(135deg, #FF5722 0%, #E11D48 100%);
+    }
+    .fire-text {
+      background: linear-gradient(135deg, #FF9800 0%, #FF5722 50%, #F43F5E 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .qr-box img, .qr-box canvas {
+      margin: 0 auto;
+      border-radius: 0.5rem;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printableStandee, #printableStandee * { visibility: visible; }
+      #printableStandee {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 380px !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 3px solid #FF5722 !important;
+        box-shadow: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-brand-dark text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-brand-orange selection:text-white">
+
+  <!-- Toast Notification Banner (Replaces alert()) -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation & Gym Brand Header -->
+  <header class="sticky top-0 z-40 bg-brand-dark/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Logo & Info -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl fire-gradient flex items-center justify-center shadow-lg shadow-orange-600/25 shrink-0">
+          <i class="fa-solid fa-fire-flame-curved text-white text-xl"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display text-xl sm:text-2xl tracking-wide uppercase font-bold text-white leading-none">
+              Burning Ray <span class="text-brand-orange">- Gym & Wellness</span>
+            </h1>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+              <i class="fa-solid fa-star text-[10px]"></i> 4.9 (152+)
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
+            <i class="fa-solid fa-location-dot text-brand-orange"></i>
+            <span>Sulagna Marriage Hall, 50 Main AC Rd, Indraprastha More, Berhampore</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- View Switcher Tabs (Member Portal vs Reception Admin) -->
+      <div class="flex items-center bg-brand-surface p-1 rounded-xl border border-slate-700/70 w-full sm:w-auto justify-between sm:justify-start">
+        <button id="tabMemberBtn" onclick="switchView('member')" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 fire-gradient text-white shadow">
+          <i class="fa-solid fa-qrcode"></i>
+          <span>Member Booking</span>
+        </button>
+        <button id="tabAdminBtn" onclick="switchView('admin')" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all flex items-center justify-center gap-2">
+          <i class="fa-solid fa-desktop"></i>
+          <span>Reception Desk</span>
+          <span id="adminBadgeCount" class="px-1.5 py-0.2 bg-brand-orange/20 text-brand-orange rounded-full text-[11px] font-bold">4</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sub-header Quick Info Strip -->
+  <div class="bg-brand-card border-b border-slate-800/70">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+      <div class="flex flex-wrap items-center gap-4">
+        <span class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <strong class="text-white">Evening Hours:</strong> 4:00 PM – 10:00 PM
+        </span>
+        <span class="hidden md:inline text-slate-600">|</span>
+        <span class="hidden md:flex items-center gap-1.5 text-slate-400">
+          <i class="fa-solid fa-dumbbell text-brand-amber"></i> Spacious Floor • Modern Equipment • Supportive Trainers
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="tel:07602543422" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-phone text-brand-orange"></i>
+          <span>076025 43422</span>
+        </a>
+        <a href="https://wa.me/917602543422?text=Hi%20Burning%20Ray%20Gym%2C%20I%20want%20to%20book%20a%20workout%20slot." target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 transition flex items-center gap-1.5">
+          <i class="fa-brands fa-whatsapp"></i>
+          <span>WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: MEMBER / VISITOR QR BOOKING PORTAL                -->
+    <!-- ========================================================= -->
+    <section id="memberView" class="space-y-8">
+      
+      <!-- Hero Banner with QR Scan Simulation -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-card via-brand-surface to-brand-card border border-slate-800 p-5 sm:p-7 shadow-xl">
+        <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-brand-orange/10 blur-3xl pointer-events-none"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-8 space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-orange/15 border border-brand-orange/30 text-brand-orange text-xs font-semibold">
+              <i class="fa-solid fa-bolt"></i> Instant QR Check-In & Slot Reservation
+            </div>
+            <h2 class="font-display text-2xl sm:text-4xl font-bold uppercase tracking-tight text-white">
+              Skip the Queue. <span class="fire-text">Scan, Book & Train.</span>
+            </h2>
+            <p class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
+              Reserve your evening workout slot or renew your gym membership in seconds. Get an instant <strong class="text-white">QR Entry Pass</strong> to scan at the Burning Ray reception desk in Sulagna Marriage Hall.
+            </p>
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <button onclick="simulateQrScan()" class="px-4 py-2.5 rounded-xl fire-gradient hover:opacity-95 text-white font-semibold text-sm shadow-lg shadow-orange-600/25 transition flex items-center gap-2">
+                <i class="fa-solid fa-camera"></i>
+                <span>Simulate Reception QR Scan</span>
+              </button>
+              <button onclick="openMyPassesModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 transition flex items-center gap-2">
+                <i class="fa-solid fa-ticket text-brand-amber"></i>
+                <span>My Active QR Passes</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mini Live QR Preview Box -->
+          <div class="lg:col-span-4 flex flex-col items-center justify-center bg-brand-dark/70 border border-slate-800 rounded-2xl p-4 text-center">
+            <div class="bg-white p-2.5 rounded-xl shadow-md mb-2.5">
+              <div id="heroPortalQr" class="qr-box"></div>
+            </div>
+            <p class="text-xs font-semibold text-white">Official Desk Booking QR</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Scan with any phone camera at gym entrance</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Booking Form & Live Summary Grid -->
+      <div id="bookingFormAnchor" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left 7 Cols: Interactive Booking Wizard -->
+        <div class="lg:col-span-7 bg-brand-card border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-6">
+          
+          <!-- Step 1: Choose Booking Type -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+              1. Select Booking Category
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" id="btnTypeSlot" onclick="setBookingType('slot')" class="p-3.5 rounded-xl border-2 border-brand-orange bg-brand-orange/10 text-left transition-all">
+                <div class="flex items-center justify-between mb-1">
+                  <i class="fa-solid fa-clock text-brand-orange text-lg"></i>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-brand-orange text-white">Popular</span>
+                </div>
+                <div class="font-bold text-sm sm:text-base text-white">Workout / Trial Slot</div>
+                <div class="text-xs text-slate-400 mt-0.5">Reserve evening floor time</div>
+              </button>
+
+              <button type="button" id="btnTypePlan" onclick="setBookingType('plan')" class="p-3.5 rounded-xl border-2 border-slate-800 bg-brand-surface/60 hover:border-slate-700 text-left transition-all">
+                <div class="flex items-center justify-between mb-1">
+                  <i class="fa-solid fa-id-card-clip text-amber-400 text-lg"></i>
+                  <span class="text-[11px] font-semibold text-amber-400">Save 25%</span>
+                </div>
+                <div class="font-bold text-sm sm:text-base text-white">Membership & PT</div>
+                <div class="text-xs text-slate-400 mt-0.5">Monthly, Quarterly & Annual</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- SECTION A: Daily Workout / Trial Slot Options -->
+          <div id="slotOptionsSection" class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="bookingDate" class="block text-xs font-semibold text-slate-300 mb-1.5">Select Date</label>
+                <input type="date" id="bookingDate" onchange="renderSlotCards()" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-surface border border-slate-700 text-white text-sm focus:outline-none focus:border-brand-orange" />
+              </div>
+              <div>
+                <label for="sessionCategory" class="block text-xs font-semibold text-slate-300 mb-1.5">Session Type</label>
+                <select id="sessionCategory" onchange="updateSummary()" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-surface border border-slate-700 text-white text-sm focus:outline-none focus:border-brand-orange">
+                  <option value="Active Member Slot (₹0)" data-price="0">Active Member Check-In Slot (₹0)</option>
+                  <option value="1-Day Trial Pass (₹99)" data-price="99">1-Day Guest / Trial Workout (₹99)</option>
+                  <option value="PT Assessment Session (₹199)" data-price="199">Personal Training Trial Session (₹199)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Evening Time Slots (4 PM - 10 PM) -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-semibold text-slate-300">2. Choose Evening Batch (4:00 PM – 10:00 PM)</label>
+                <span class="text-[11px] text-slate-400">Max 25 members / batch</span>
+              </div>
+              <div id="timeSlotsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Populated dynamically via JS -->
+              </div>
+            </div>
+
+            <!-- Workout Focus -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-2">3. Workout Focus Area</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="focusOptionsGrid">
+                <button type="button" onclick="selectFocus('Strength Training')" class="focus-btn active-focus px-3 py-2 rounded-xl text-xs font-semibold border border-brand-orange bg-brand-orange/15 text-white transition">
+                  💪 Strength
+                </button>
+                <button type="button" onclick="selectFocus('Cardio & HIIT')" class="focus-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-brand-surface text-slate-300 hover:border-slate-600 transition">
+                  🔥 Cardio & HIIT
+                </button>
+                <button type="button" onclick="selectFocus('Functional Fitness')" class="focus-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-brand-surface text-slate-300 hover:border-slate-600 transition">
+                  ⚡ Functional
+                </button>
+                <button type="button" onclick="selectFocus('Personal Training')" class="focus-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-brand-surface text-slate-300 hover:border-slate-600 transition">
+                  🎯 PT Guided
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION B: Membership / PT Packages -->
+          <div id="planOptionsSection" class="hidden space-y-4">
+            <label class="block text-xs font-semibold text-slate-300">2. Select Membership or PT Package</label>
+            <div id="plansGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+          <!-- Step 4: Member Details Form -->
+          <div class="pt-2 border-t border-slate-800 space-y-4">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">
+              Member Details
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="memberName" class="block text-xs font-semibold text-slate-300 mb-1">Full Name *</label>
+                <input type="text" id="memberName" placeholder="e.g. Rahul Mondal" oninput="updateSummary()" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-surface border border-slate-700 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-brand-orange" />
+              </div>
+              <div>
+                <label for="memberPhone" class="block text-xs font-semibold text-slate-300 mb-1">Mobile Number (WhatsApp) *</label>
+                <input type="tel" id="memberPhone" placeholder="e.g. 98320 XXXXX" oninput="updateSummary()" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-surface border border-slate-700 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-brand-orange" />
+              </div>
+            </div>
+            <div>
+              <label for="memberNotes" class="block text-xs font-semibold text-slate-300 mb-1">Fitness Goal / Trainer Note (Optional)</label>
+              <input type="text" id="memberNotes" placeholder="e.g. Fat loss, muscle gain, beginner guidance..." class="w-full px-3.5 py-2.5 rounded-xl bg-brand-surface border border-slate-700 text-white text-sm placeholder-slate-500 focus:outline-none focus:border-brand-orange" />
+            </div>
+          </div>
+
+          <!-- Payment Mode Selection -->
+          <div class="pt-2 border-t border-slate-800">
+            <label class="block text-xs font-semibold text-slate-300 mb-2">Payment Method</label>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" id="payDeskBtn" onclick="setPaymentMethod('Pay at Gym Reception')" class="p-3 rounded-xl border border-brand-orange bg-brand-orange/10 text-xs font-semibold text-white flex items-center justify-center gap-2">
+                <i class="fa-solid fa-store text-brand-orange"></i>
+                <span>Pay at Reception Desk</span>
+              </button>
+              <button type="button" id="payUpiBtn" onclick="setPaymentMethod('UPI / QR Scan')" class="p-3 rounded-xl border border-slate-700 bg-brand-surface text-xs font-semibold text-slate-300 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-mobile-screen-button text-emerald-400"></i>
+                <span>UPI / QR Instant Pay</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Submit CTA -->
+          <button type="button" onclick="confirmBooking()" class="w-full py-3.5 px-6 rounded-xl fire-gradient hover:opacity-95 text-white font-bold text-base shadow-lg shadow-orange-600/30 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-qrcode"></i>
+            <span>Generate My QR Entry Pass</span>
+          </button>
+        </div>
+
+        <!-- Right 5 Cols: Live Booking Summary & Digital Pass Preview -->
+        <div class="lg:col-span-5 space-y-6">
+          
+          <!-- Live Order Summary Card -->
+          <div class="bg-brand-card border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+            <h3 class="font-display text-lg uppercase tracking-wide font-bold text-white flex items-center gap-2 pb-3 border-b border-slate-800">
+              <i class="fa-solid fa-receipt text-brand-orange"></i>
+              <span>Booking Summary</span>
+            </h3>
+
+            <div class="py-4 space-y-3 text-sm">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Facility</span>
+                <span class="font-semibold text-white text-right">Burning Ray Gym (Sulagna Hall)</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Member</span>
+                <span id="sumName" class="font-semibold text-slate-200">Guest Athlete</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Category</span>
+                <span id="sumCategory" class="font-semibold text-brand-amber">Workout / Trial Slot</span>
+              </div>
+              <div id="sumDateRow" class="flex justify-between">
+                <span class="text-slate-400">Date & Batch</span>
+                <span id="sumDateTime" class="font-semibold text-white text-right">Today • 5:30 PM - 7:00 PM</span>
+              </div>
+              <div id="sumFocusRow" class="flex justify-between">
+                <span class="text-slate-400">Workout Focus</span>
+                <span id="sumFocus" class="font-semibold text-slate-200">Strength Training</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Payment Mode</span>
+                <span id="sumPayment" class="font-semibold text-emerald-400">Pay at Gym Reception</span>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+              <span class="text-sm font-semibold text-slate-300">Total Payable</span>
+              <span id="sumAmount" class="text-2xl font-extrabold text-white">₹0</span>
+            </div>
+
+            <!-- UPI Quick Scan Preview (Visible when UPI selected & Amount > 0) -->
+            <div id="upiPreviewBox" class="hidden mt-4 p-3.5 rounded-xl bg-brand-surface border border-slate-700 text-center space-y-2">
+              <p class="text-xs font-semibold text-emerald-400">Scan UPI QR to Pay <span id="upiAmountText">₹99</span></p>
+              <div class="bg-white p-2 rounded-lg inline-block">
+                <div id="upiPaymentQr" class="qr-box"></div>
+              </div>
+              <p class="text-[11px] text-slate-400">UPI ID: burningraygym@upi • Berhampore</p>
+            </div>
+          </div>
+
+          <!-- Gym Highlights / Member Reviews Card -->
+          <div class="bg-brand-card border border-slate-800 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Verified Member Reviews</span>
+              <span class="text-xs font-bold text-amber-400">★ 4.9 / 5.0</span>
+            </div>
+            <div class="p-3 rounded-xl bg-brand-surface/70 border border-slate-800 text-xs space-y-1">
+              <p class="text-slate-200 italic">"Supportive and good ambience including enough space for workout #physique"</p>
+              <p class="text-slate-400 font-semibold">— Tanushree Saha • Google Review</p>
+            </div>
+            <div class="p-3 rounded-xl bg-brand-surface/70 border border-slate-800 text-xs space-y-1">
+              <p class="text-slate-200 italic">"Nice place to work out with a positive and welcoming vibe. High-quality equipment!"</p>
+              <p class="text-slate-400 font-semibold">— Justdial Verified Member</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: RECEPTION DESK & ADMIN DASHBOARD                  -->
+    <!-- ========================================================= -->
+    <section id="adminView" class="hidden space-y-6">
+      
+      <!-- Top Metrics Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-brand-card border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-semibold mb-1">
+            <span>TODAY'S BOOKINGS</span>
+            <i class="fa-solid fa-calendar-check text-brand-orange"></i>
+          </div>
+          <div id="statTotalBookings" class="text-2xl sm:text-3xl font-extrabold text-white">0</div>
+          <div class="text-[11px] text-emerald-400 mt-1">Live sync active</div>
+        </div>
+
+        <div class="bg-brand-card border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-semibold mb-1">
+            <span>CHECKED-IN ON FLOOR</span>
+            <i class="fa-solid fa-qrcode text-emerald-400"></i>
+          </div>
+          <div id="statCheckedIn" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">Verified via QR Pass</div>
+        </div>
+
+        <div class="bg-brand-card border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-semibold mb-1">
+            <span>PEAK EVENING BATCH</span>
+            <i class="fa-solid fa-fire text-amber-400"></i>
+          </div>
+          <div class="text-lg sm:text-xl font-bold text-white mt-1">7:00 PM – 8:30 PM</div>
+          <div class="text-[11px] text-amber-400 mt-1">High demand window</div>
+        </div>
+
+        <div class="bg-brand-card border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between text-slate-400 text-xs font-semibold mb-1">
+            <span>BOOKED VALUE</span>
+            <i class="fa-solid fa-indian-rupee-sign text-brand-orange"></i>
+          </div>
+          <div id="statRevenue" class="text-2xl sm:text-3xl font-extrabold text-white">₹0</div>
+          <div class="text-[11px] text-slate-400 mt-1">Slots & Memberships</div>
+        </div>
+      </div>
+
+      <!-- Main Admin Grid: QR Scanner Verification + Printable Reception Standee -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left 7 Cols: QR Check-In Scanner & Booking Table -->
+        <div class="lg:col-span-7 space-y-6">
+          
+          <!-- Reception QR Pass Verifier -->
+          <div class="bg-brand-card border border-slate-800 rounded-2xl p-5 shadow-xl">
+            <h3 class="font-display text-lg uppercase font-bold text-white flex items-center gap-2 mb-3">
+              <i class="fa-solid fa-expand text-brand-orange"></i>
+              <span>Reception QR Pass Verifier & Check-In</span>
+            </h3>
+            <p class="text-xs text-slate-400 mb-3">
+              Scan member's QR code or enter their Booking ID (e.g., <span class="text-slate-200 font-mono">BR-1024</span>) to verify entry at reception.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input type="text" id="verifyPassInput" placeholder="Enter Booking ID (e.g. BR-1024)" class="flex-1 px-4 py-2.5 rounded-xl bg-brand-surface border border-slate-700 text-white text-sm font-mono uppercase focus:outline-none focus:border-brand-orange" />
+              <button onclick="verifyPassById()" class="px-5 py-2.5 rounded-xl fire-gradient hover:opacity-95 text-white font-semibold text-sm flex items-center justify-center gap-2 shrink-0">
+                <i class="fa-solid fa-check-double"></i>
+                <span>Verify & Check-In</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Evening Batch Capacity Monitor -->
+          <div class="bg-brand-card border border-slate-800 rounded-2xl p-5 shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-display text-lg uppercase font-bold text-white">
+                Evening Floor Capacity (4:00 PM – 10:00 PM)
+              </h3>
+              <span class="text-xs text-slate-400">Live Occupancy</span>
+            </div>
+            <div id="adminCapacityBars" class="space-y-3">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Live Bookings & Check-In Log -->
+          <div class="bg-brand-card border border-slate-800 rounded-2xl p-5 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 class="font-display text-lg uppercase font-bold text-white">
+                Recent Slot & Membership Bookings
+              </h3>
+              <button onclick="resetDemoData()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                <i class="fa-solid fa-rotate-right mr-1"></i> Reset Demo Data
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400">
+                    <th class="py-2.5 px-2">Pass ID</th>
+                    <th class="py-2.5 px-2">Member</th>
+                    <th class="py-2.5 px-2">Slot / Plan</th>
+                    <th class="py-2.5 px-2">Status</th>
+                    <th class="py-2.5 px-2 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="adminBookingsTable" class="divide-y divide-slate-800/70 text-xs">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right 5 Cols: Printable Reception QR Standee Card -->
+        <div class="lg:col-span-5">
+          <div id="printableStandee" class="bg-gradient-to-b from-slate-900 to-brand-card border-2 border-brand-orange/60 rounded-3xl p-6 text-center shadow-2xl space-y-4">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-orange/20 text-brand-orange text-xs font-bold uppercase tracking-wider">
+              <i class="fa-solid fa-fire-flame-curved"></i> Official Gym Desk QR
+            </div>
+            
+            <div>
+              <h3 class="font-display text-2xl font-bold uppercase tracking-wide text-white">
+                Burning Ray - Gym & Wellness
+              </h3>
+              <p class="text-xs text-slate-400 mt-1">
+                Sulagna Marriage Hall, 50 Main AC Rd, Indraprastha More, Berhampore
+              </p>
+            </div>
+
+            <div class="py-2">
+              <div class="bg-white p-4 rounded-2xl inline-block shadow-lg border-4 border-brand-orange/30">
+                <div id="standeeQrCode" class="qr-box"></div>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <p class="text-base font-extrabold text-white uppercase tracking-wide">
+                Scan to Book Your Workout Slot
+              </p>
+              <p class="text-xs text-slate-300">
+                Daily Slot Booking • 1-Day Trial • Membership Renewal
+              </p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+              <span><i class="fa-solid fa-clock text-brand-orange mr-1"></i> Open 4:00 PM – 10:00 PM</span>
+              <span><i class="fa-solid fa-phone text-brand-orange mr-1"></i> 076025 43422</span>
+            </div>
+
+            <div class="pt-2 flex gap-2 no-print">
+              <button onclick="downloadStandeeQr()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-download"></i>
+                <span>Download QR</span>
+              </button>
+              <button onclick="window.print()" class="flex-1 py-2.5 px-3 rounded-xl fire-gradient hover:opacity-95 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-print"></i>
+                <span>Print Standee</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: GENERATED DIGITAL QR ENTRY PASS                    -->
+  <!-- ========================================================= -->
+  <div id="passModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-brand-card border border-slate-700 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl animate-[fadeIn_0.2s_ease-out]">
+      <!-- Top Pass Header -->
+      <div class="fire-gradient p-5 text-white text-center relative">
+        <button onclick="closePassModal()" class="absolute right-4 top-4 w-8 h-8 rounded-full bg-black/25 hover:bg-black/40 flex items-center justify-center text-white transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="text-xs font-bold uppercase tracking-widest opacity-90">Burning Ray - Gym & Wellness</div>
+        <h3 class="font-display text-2xl font-bold uppercase mt-0.5">Digital QR Entry Pass</h3>
+        <p class="text-xs opacity-90 mt-0.5">Show this QR code at Sulagna Marriage Hall Reception</p>
+      </div>
+
+      <!-- Ticket Perforation Divider -->
+      <div class="p-6 text-center space-y-4">
+        <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+          <i class="fa-solid fa-circle-check mr-1"></i> Booking Confirmed
+        </div>
+
+        <!-- Dynamic Member QR Code -->
+        <div class="bg-white p-3.5 rounded-2xl inline-block shadow-lg">
+          <div id="memberPassQr" class="qr-box"></div>
+        </div>
+
+        <div>
+          <div class="text-xs text-slate-400 uppercase tracking-wider">Booking Pass ID</div>
+          <div id="modalPassId" class="font-mono text-xl font-extrabold text-brand-orange tracking-wider">BR-8492</div>
+        </div>
+
+        <!-- Pass Details Box -->
+        <div class="bg-brand-surface rounded-2xl p-4 text-left text-xs space-y-2 border border-slate-800">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Member Name:</span>
+            <span id="modalMemberName" class="font-bold text-white">Rahul Mondal</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Phone:</span>
+            <span id="modalMemberPhone" class="font-semibold text-slate-200">98320 12345</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Booking:</span>
+            <span id="modalBookingDetail" class="font-bold text-brand-amber text-right">5:30 PM - 7:00 PM</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Focus / Type:</span>
+            <span id="modalFocusDetail" class="font-semibold text-slate-200">Strength Training</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Amount & Mode:</span>
+            <span id="modalAmountDetail" class="font-bold text-emerald-400">₹0 • Pay at Reception</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <button onclick="downloadMemberPassQr()" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-download"></i>
+            <span>Save QR Pass</span>
+          </button>
+          <button onclick="closePassModal()" class="py-2.5 px-4 rounded-xl fire-gradient text-white text-xs font-semibold transition">
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: MY ACTIVE PASSES LIST                              -->
+  <!-- ========================================================= -->
+  <div id="myPassesModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-brand-card border border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-display text-xl uppercase font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-ticket text-brand-orange"></i>
+          <span>Saved QR Entry Passes</span>
+        </h3>
+        <button onclick="closeMyPassesModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="savedPassesList" class="max-h-80 overflow-y-auto space-y-3 pr-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-brand-card border-t border-slate-800/80 py-6 mt-12">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="text-center sm:text-left">
+        <p class="font-bold text-slate-200">Burning Ray - Gym & Wellness</p>
+        <p>Located in: Sulagna Marriage Hall, 50 Main, AC Rd, nearby Indraprastha More, Berhampore, WB 742103</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="tel:07602543422" class="hover:text-brand-orange transition"><i class="fa-solid fa-phone mr-1"></i>076025 43422</a>
+        <span>•</span>
+        <span>Open Daily: 4:00 PM – 10:00 PM</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION JAVASCRIPT LOGIC                              -->
+  <!-- ========================================================= -->
+  <script>
+    // --- Configuration & Constants ---
+    const STORAGE_KEY = 'burning_ray_gym_bookings_v1';
+    const MAX_BATCH_CAPACITY = 25;
+
+    const EVENING_BATCHES = [
+      { id: 'slot-4pm', label: '4:00 PM – 5:30 PM', tag: 'Early Evening • Less Crowded', baseCount: 9 },
+      { id: 'slot-530pm', label: '5:30 PM – 7:00 PM', tag: 'Popular Batch', baseCount: 16 },
+      { id: 'slot-7pm', label: '7:00 PM – 8:30 PM', tag: 'Peak Hours 🔥', baseCount: 21 },
+      { id: 'slot-830pm', label: '8:30 PM – 10:00 PM', tag: 'Late Evening Pump', baseCount: 12 }
+    ];
+
+    const MEMBERSHIP_PLANS = [
+      { id: 'plan-1m', name: 'Monthly Membership', duration: '1 Month Access', price: 899, badge: 'Starter' },
+      { id: 'plan-3m', name: 'Quarterly Transformation', duration: '3 Months + Diet Chart', price: 2299, badge: 'Best Value' },
+      { id: 'plan-6m', name: 'Half-Yearly Pro', duration: '6 Months Full Access', price: 3999, badge: 'Save ₹1400' },
+      { id: 'plan-pt', name: 'Personal Training (PT)', duration: '12 Dedicated 1-on-1 Sessions', price: 2499, badge: '1-on-1 Coach' }
+    ];
+
+    // --- State Management ---
+    let state = {
+      bookingType: 'slot', // 'slot' | 'plan'
+      selectedSlotId: 'slot-530pm',
+      selectedFocus: 'Strength Training',
+      selectedPlanId: 'plan-3m',
+      paymentMethod: 'Pay at Gym Reception',
+      bookings: []
+    };
+
+    // --- Helper: Today's Date YYYY-MM-DD ---
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - (offset * 60 * 1000));
+      return local.toISOString().split('T')[0];
+    }
+
+    // --- Initialize Default Seed Bookings ---
+    function loadBookings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          state.bookings = JSON.parse(raw);
+          return;
+        }
+      } catch (e) {
+        console.error('Failed to read localStorage', e);
+      }
+
+      const today = getTodayISO();
+      state.bookings = [
+        {
+          id: 'BR-1024',
+          name: 'Tanushree Saha',
+          phone: '98321 44510',
+          type: 'slot',
+          date: today,
+          detail: '5:30 PM – 7:00 PM',
+          slotId: 'slot-530pm',
+          focus: 'Functional Fitness',
+          amount: 0,
+          paymentMethod: 'Active Member',
+          status: 'Checked-In',
+          createdAt: '4:15 PM'
+        },
+        {
+          id: 'BR-1025',
+          name: 'Arnab Chatterjee',
+          phone: '97330 88219',
+          type: 'slot',
+          date: today,
+          detail: '7:00 PM – 8:30 PM',
+          slotId: 'slot-7pm',
+          focus: 'Strength Training',
+          amount: 99,
+          paymentMethod: 'UPI / QR Scan',
+          status: 'Confirmed',
+          createdAt: '4:40 PM'
+        },
+        {
+          id: 'BR-1026',
+          name: 'Sourav Das',
+          phone: '76021 90312',
+          type: 'plan',
+          date: today,
+          detail: 'Quarterly Transformation (3M)',
+          slotId: null,
+          focus: 'Membership Renewal',
+          amount: 2299,
+          paymentMethod: 'Pay at Gym Reception',
+          status: 'Confirmed',
+          createdAt: '5:02 PM'
+        },
+        {
+          id: 'BR-1027',
+          name: 'Priyanka Ghosh',
+          phone: '89184 55120',
+          type: 'slot',
+          date: today,
+          detail: '4:00 PM – 5:30 PM',
+          slotId: 'slot-4pm',
+          focus: 'Cardio & HIIT',
+          amount: 0,
+          paymentMethod: 'Active Member',
+          status: 'Checked-In',
+          createdAt: '3:55 PM'
+        }
+      ];
+      saveBookings();
+    }
+
+    function saveBookings() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.bookings));
+      } catch (e) {
+        console.error('Failed to save bookings', e);
+      }
+      renderAdminDashboard();
+    }
+
+    // --- Toast Notification System (No alert() used) ---
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white border-rose-400'
+        : type === 'info'
+        ? 'bg-slate-800 text-white border-brand-orange'
+        : 'bg-emerald-600 text-white border-emerald-400';
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transition-all duration-300 ${colors}`;
+      toast.innerHTML = `
+        <span>${message}</span>
+        <button onclick="this.parentElement.remove()" class="opacity-80 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 4000);
+    }
+
+    // --- QR Code Generation Helper ---
+    function renderQrToElement(elementId, text, size = 140) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.innerHTML = '';
+      try {
+        new QRCode(el, {
+          text: text,
+          width: size,
+          height: size,
+          colorDark: '#0B0D12',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      } catch (err) {
+        el.innerHTML = `<div class="p-3 text-xs text-slate-800 font-mono">${text}</div>`;
+      }
+    }
+
+    // --- Navigation Tabs ---
+    function switchView(view) {
+      const memberView = document.getElementById('memberView');
+      const adminView = document.getElementById('adminView');
+      const tabMember = document.getElementById('tabMemberBtn');
+      const tabAdmin = document.getElementById('tabAdminBtn');
+
+      if (view === 'member') {
+        memberView.classList.remove('hidden');
+        adminView.classList.add('hidden');
+        tabMember.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 fire-gradient text-white shadow';
+        tabAdmin.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all flex items-center justify-center gap-2';
+      } else {
+        memberView.classList.add('hidden');
+        adminView.classList.remove('hidden');
+        tabAdmin.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 fire-gradient text-white shadow';
+        tabMember.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all flex items-center justify-center gap-2';
+        renderAdminDashboard();
+      }
+    }
+
+    // --- Booking Category Switch ---
+    function setBookingType(type) {
+      state.bookingType = type;
+      const btnSlot = document.getElementById('btnTypeSlot');
+      const btnPlan = document.getElementById('btnTypePlan');
+      const slotSec = document.getElementById('slotOptionsSection');
+      const planSec = document.getElementById('planOptionsSection');
+
+      if (type === 'slot') {
+        btnSlot.className = 'p-3.5 rounded-xl border-2 border-brand-orange bg-brand-orange/10 text-left transition-all';
+        btnPlan.className = 'p-3.5 rounded-xl border-2 border-slate-800 bg-brand-surface/60 hover:border-slate-700 text-left transition-all';
+        slotSec.classList.remove('hidden');
+        planSec.classList.add('hidden');
+      } else {
+        btnPlan.className = 'p-3.5 rounded-xl border-2 border-brand-orange bg-brand-orange/10 text-left transition-all';
+        btnSlot.className = 'p-3.5 rounded-xl border-2 border-slate-800 bg-brand-surface/60 hover:border-slate-700 text-left transition-all';
+        planSec.classList.remove('hidden');
+        slotSec.classList.add('hidden');
+      }
+      updateSummary();
+    }
+
+    // --- Calculate Live Slot Occupancy ---
+    function getSlotBookedCount(slotId, dateStr) {
+      const batch = EVENING_BATCHES.find(b => b.id === slotId);
+      const base = batch ? batch.baseCount : 8;
+      const extra = state.bookings.filter(b => b.type === 'slot' && b.slotId === slotId && b.date === dateStr).length;
+      return Math.min(MAX_BATCH_CAPACITY, base + extra);
+    }
+
+    // --- Render Evening Time Slot Cards ---
+    function renderSlotCards() {
+      const grid = document.getElementById('timeSlotsGrid');
+      const dateStr = document.getElementById('bookingDate').value || getTodayISO();
+      grid.innerHTML = '';
+
+      EVENING_BATCHES.forEach(batch => {
+        const occupied = getSlotBookedCount(batch.id, dateStr);
+        const spotsLeft = MAX_BATCH_CAPACITY - occupied;
+        const isSelected = state.selectedSlotId === batch.id;
+        const isFull = spotsLeft <= 0;
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.disabled = isFull;
+        card.onclick = () => {
+          state.selectedSlotId = batch.id;
+          renderSlotCards();
+          updateSummary();
+        };
+
+        card.className = `p-3.5 rounded-xl border text-left transition-all ${
+          isSelected
+            ? 'border-brand-orange bg-brand-orange/15 shadow-md shadow-orange-600/10'
+            : 'border-slate-700/80 bg-brand-surface hover:border-slate-600'
+        } ${isFull ? 'opacity-50 cursor-not-allowed' : ''}`;
+
+        const badgeColor = spotsLeft <= 5 ? 'text-rose-400' : 'text-emerald-400';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm text-white">${batch.label}</span>
+            <span class="text-[11px] font-bold ${badgeColor}">${isFull ? 'Full' : spotsLeft + ' left'}</span>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-1 flex items-center justify-between">
+            <span>${batch.tag}</span>
+            <span>${occupied}/${MAX_BATCH_CAPACITY}</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // --- Render Membership Plans ---
+    function renderPlanCards() {
+      const grid = document.getElementById('plansGrid');
+      grid.innerHTML = '';
+
+      MEMBERSHIP_PLANS.forEach(plan => {
+        const isSelected = state.selectedPlanId === plan.id;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.onclick = () => {
+          state.selectedPlanId = plan.id;
+          renderPlanCards();
+          updateSummary();
+        };
+
+        card.className = `p-3.5 rounded-xl border text-left transition-all ${
+          isSelected
+            ? 'border-brand-orange bg-brand-orange/15'
+            : 'border-slate-700/80 bg-brand-surface hover:border-slate-600'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-400">${plan.badge}</span>
+            <span class="font-extrabold text-base text-white">₹${plan.price}</span>
+          </div>
+          <div class="font-bold text-sm text-white">${plan.name}</div>
+          <div class="text-xs text-slate-400 mt-0.5">${plan.duration}</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function selectFocus(focusName) {
+      state.selectedFocus = focusName;
+      document.querySelectorAll('.focus-btn').forEach(btn => {
+        if (btn.textContent.includes(focusName.split(' ')[0])) {
+          btn.className = 'focus-btn px-3 py-2 rounded-xl text-xs font-semibold border border-brand-orange bg-brand-orange/15 text-white transition';
+        } else {
+          btn.className = 'focus-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-brand-surface text-slate-300 hover:border-slate-600 transition';
+        }
+      });
+      updateSummary();
+    }
+
+    function setPaymentMethod(method) {
+      state.paymentMethod = method;
+      const deskBtn = document.getElementById('payDeskBtn');
+      const upiBtn = document.getElementById('payUpiBtn');
+
+      if (method === 'Pay at Gym Reception') {
+        deskBtn.className = 'p-3 rounded-xl border border-brand-orange bg-brand-orange/10 text-xs font-semibold text-white flex items-center justify-center gap-2';
+        upiBtn.className = 'p-3 rounded-xl border border-slate-700 bg-brand-surface text-xs font-semibold text-slate-300 flex items-center justify-center gap-2';
+      } else {
+        upiBtn.className = 'p-3 rounded-xl border border-emerald-500 bg-emerald-500/10 text-xs font-semibold text-white flex items-center justify-center gap-2';
+        deskBtn.className = 'p-3 rounded-xl border border-slate-700 bg-brand-surface text-xs font-semibold text-slate-300 flex items-center justify-center gap-2';
+      }
+      updateSummary();
+    }
+
+    // --- Live Booking Summary Updater ---
+    function updateSummary() {
+      const nameVal = document.getElementById('memberName').value.trim() || 'Guest Athlete';
+      document.getElementById('sumName').textContent = nameVal;
+      document.getElementById('sumPayment').textContent = state.paymentMethod;
+
+      let totalAmount = 0;
+
+      if (state.bookingType === 'slot') {
+        const sessionSelect = document.getElementById('sessionCategory');
+        const selectedOption = sessionSelect.options[sessionSelect.selectedIndex];
+        totalAmount = parseInt(selectedOption.getAttribute('data-price') || '0', 10);
+
+        const batch = EVENING_BATCHES.find(b => b.id === state.selectedSlotId) || EVENING_BATCHES[1];
+        const dateVal = document.getElementById('bookingDate').value || getTodayISO();
+
+        document.getElementById('sumCategory').textContent = selectedOption.value.split(' (')[0];
+        document.getElementById('sumDateRow').classList.remove('hidden');
+        document.getElementById('sumFocusRow').classList.remove('hidden');
+        document.getElementById('sumDateTime').textContent = `${dateVal} • ${batch.label}`;
+        document.getElementById('sumFocus').textContent = state.selectedFocus;
+      } else {
+        const plan = MEMBERSHIP_PLANS.find(p => p.id === state.selectedPlanId) || MEMBERSHIP_PLANS[1];
+        totalAmount = plan.price;
+        document.getElementById('sumCategory').textContent = plan.name;
+        document.getElementById('sumDateRow').classList.add('hidden');
+        document.getElementById('sumFocusRow').classList.add('hidden');
+      }
+
+      document.getElementById('sumAmount').textContent = `₹${totalAmount}`;
+
+      // Show/Hide UPI QR Box
+      const upiBox = document.getElementById('upiPreviewBox');
+      if (state.paymentMethod === 'UPI / QR Scan' && totalAmount > 0) {
+        upiBox.classList.remove('hidden');
+        document.getElementById('upiAmountText').textContent = `₹${totalAmount}`;
+        renderQrToElement('upiPaymentQr', `upi://pay?pa=burningraygym@upi&pn=Burning%20Ray%20Gym&am=${totalAmount}&cu=INR`, 110);
+      } else {
+        upiBox.classList.add('hidden');
+      }
+    }
+
+    // --- Confirm Booking & Generate QR Pass ---
+    function confirmBooking() {
+      const name = document.getElementById('memberName').value.trim();
+      const phone = document.getElementById('memberPhone').value.trim();
+
+      if (!name) {
+        showToast('Please enter your Full Name to generate your QR pass.', 'error');
+        document.getElementById('memberName').focus();
+        return;
+      }
+      if (!phone || phone.length < 8) {
+        showToast('Please enter a valid Mobile / WhatsApp number.', 'error');
+        document.getElementById('memberPhone').focus();
+        return;
+      }
+
+      const passId = 'BR-' + Math.floor(1000 + Math.random() * 9000);
+      const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      let newBooking = null;
+
+      if (state.bookingType === 'slot') {
+        const sessionSelect = document.getElementById('sessionCategory');
+        const selectedOption = sessionSelect.options[sessionSelect.selectedIndex];
+        const price = parseInt(selectedOption.getAttribute('data-price') || '0', 10);
+        const batch = EVENING_BATCHES.find(b => b.id === state.selectedSlotId);
+        const dateVal = document.getElementById('bookingDate').value || getTodayISO();
+
+        newBooking = {
+          id: passId,
+          name,
+          phone,
+          type: 'slot',
+          date: dateVal,
+          detail: batch.label,
+          slotId: batch.id,
+          focus: state.selectedFocus,
+          amount: price,
+          paymentMethod: state.paymentMethod,
+          status: 'Confirmed',
+          createdAt: nowTime
+        };
+      } else {
+        const plan = MEMBERSHIP_PLANS.find(p => p.id === state.selectedPlanId);
+        newBooking = {
+          id: passId,
+          name,
+          phone,
+          type: 'plan',
+          date: getTodayISO(),
+          detail: plan.name,
+          slotId: null,
+          focus: plan.duration,
+          amount: plan.price,
+          paymentMethod: state.paymentMethod,
+          status: 'Confirmed',
+          createdAt: nowTime
+        };
+      }
+
+      state.bookings.unshift(newBooking);
+      saveBookings();
+      renderSlotCards();
+      openPassModal(newBooking);
+      showToast(`QR Pass ${passId} generated! Show it at the reception desk.`);
+    }
+
+    // --- Modal: Digital QR Pass ---
+    function openPassModal(booking) {
+      document.getElementById('modalPassId').textContent = booking.id;
+      document.getElementById('modalMemberName').textContent = booking.name;
+      document.getElementById('modalMemberPhone').textContent = booking.phone;
+      document.getElementById('modalBookingDetail').textContent = booking.type === 'slot' ? `${booking.date} (${booking.detail})` : booking.detail;
+      document.getElementById('modalFocusDetail').textContent = booking.focus;
+      document.getElementById('modalAmountDetail').textContent = `₹${booking.amount} • ${booking.paymentMethod}`;
+
+      const qrPayload = JSON.stringify({
+        gym: 'Burning Ray - Gym & Wellness, Berhampore',
+        passId: booking.id,
+        member: booking.name,
+        slot: booking.detail,
+        status: booking.status
+      });
+
+      renderQrToElement('memberPassQr', qrPayload, 160);
+      document.getElementById('passModal').classList.remove('hidden');
+    }
+
+    function closePassModal() {
+      document.getElementById('passModal').classList.add('hidden');
+    }
+
+    function downloadMemberPassQr() {
+      const canvas = document.querySelector('#memberPassQr canvas');
+      if (!canvas) return;
+      const link = document.createElement('a');
+      link.download = `${document.getElementById('modalPassId').textContent}_BurningRay_Pass.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('QR Entry Pass image downloaded!');
+    }
+
+    // --- Simulate Scanning Reception Desk QR ---
+    function simulateQrScan() {
+      switchView('member');
+      const anchor = document.getElementById('bookingFormAnchor');
+      anchor.scrollIntoView({ behavior: 'smooth' });
+      showToast('Reception QR Scanned! Choose your evening batch below.', 'info');
+    }
+
+    // --- Saved Passes List Modal ---
+    function openMyPassesModal() {
+      const container = document.getElementById('savedPassesList');
+      container.innerHTML = '';
+
+      state.bookings.forEach(b => {
+        const item = document.createElement('div');
+        item.className = 'p-3.5 rounded-xl bg-brand-surface border border-slate-700 flex items-center justify-between gap-3';
+        item.innerHTML = `
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono font-bold text-brand-orange text-xs">${b.id}</span>
+              <span class="text-xs font-bold text-white">${b.name}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${b.detail} • ${b.status}</div>
+          </div>
+          <button onclick='closeMyPassesModal(); openPassModal(${JSON.stringify(b).replace(/'/g, "&apos;")})' class="px-3 py-1.5 rounded-lg fire-gradient text-white text-xs font-semibold shrink-0">
+            View QR
+          </button>
+        `;
+        container.appendChild(item);
+      });
+
+      document.getElementById('myPassesModal').classList.remove('hidden');
+    }
+
+    function closeMyPassesModal() {
+      document.getElementById('myPassesModal').classList.add('hidden');
+    }
+
+    // --- Reception Admin Dashboard Rendering ---
+    function renderAdminDashboard() {
+      const total = state.bookings.length;
+      const checkedIn = state.bookings.filter(b => b.status === 'Checked-In').length;
+      const revenue = state.bookings.reduce((sum, b) => sum + (b.amount || 0), 0);
+
+      document.getElementById('adminBadgeCount').textContent = total;
+      document.getElementById('statTotalBookings').textContent = total;
+      document.getElementById('statCheckedIn').textContent = checkedIn;
+      document.getElementById('statRevenue').textContent = `₹${revenue.toLocaleString('en-IN')}`;
+
+      // Capacity Bars
+      const barsContainer = document.getElementById('adminCapacityBars');
+      const today = getTodayISO();
+      barsContainer.innerHTML = '';
+
+      EVENING_BATCHES.forEach(batch => {
+        const count = getSlotBookedCount(batch.id, today);
+        const pct = Math.round((count / MAX_BATCH_CAPACITY) * 100);
+        const barColor = pct >= 80 ? 'bg-rose-500' : pct >= 60 ? 'bg-amber-500' : 'bg-emerald-500';
+
+        barsContainer.innerHTML += `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-semibold text-slate-200">${batch.label}</span>
+              <span class="text-slate-400 font-mono">${count}/${MAX_BATCH_CAPACITY} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div class="${barColor} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      // Bookings Table
+      const tbody = document.getElementById('adminBookingsTable');
+      tbody.innerHTML = '';
+
+      state.bookings.forEach(b => {
+        const isChecked = b.status === 'Checked-In';
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/40 transition';
+        tr.innerHTML = `
+          <td class="py-3 px-2 font-mono font-bold text-brand-orange">${b.id}</td>
+          <td class="py-3 px-2">
+            <div class="font-semibold text-white">${b.name}</div>
+            <div class="text-[11px] text-slate-400">${b.phone}</div>
+          </td>
+          <td class="py-3 px-2">
+            <div class="text-slate-200 font-medium">${b.detail}</div>
+            <div class="text-[11px] text-slate-400">₹${b.amount} • ${b.paymentMethod}</div>
+          </td>
+          <td class="py-3 px-2">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${
+              isChecked
+                ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+            }">
+              ${b.status}
+            </span>
+          </td>
+          <td class="py-3 px-2 text-right">
+            ${
+              isChecked
+                ? `<span class="text-[11px] text-slate-500"><i class="fa-solid fa-check text-emerald-400 mr-1"></i>Verified</span>`
+                : `<button onclick="checkInMember('${b.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[11px] transition">Check-In</button>`
+            }
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function checkInMember(passId) {
+      const idx = state.bookings.findIndex(b => b.id.toUpperCase() === passId.toUpperCase());
+      if (idx === -1) {
+        showToast(`Pass ID "${passId}" not found.`, 'error');
+        return;
+      }
+      state.bookings[idx].status = 'Checked-In';
+      saveBookings();
+      showToast(`Member ${state.bookings[idx].name} (${state.bookings[idx].id}) Checked-In!`);
+    }
+
+    function verifyPassById() {
+      const input = document.getElementById('verifyPassInput');
+      const code = input.value.trim().toUpperCase();
+      if (!code) {
+        showToast('Enter a Booking Pass ID (e.g. BR-1025) to verify.', 'error');
+        return;
+      }
+      checkInMember(code);
+      input.value = '';
+    }
+
+    function downloadStandeeQr() {
+      const canvas = document.querySelector('#standeeQrCode canvas');
+      if (!canvas) return;
+      const link = document.createElement('a');
+      link.download = 'Burning_Ray_Gym_Reception_QR.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Reception Desk QR Code downloaded!');
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      loadBookings();
+      renderSlotCards();
+      showToast('Demo bookings reset to default.', 'info');
+    }
+
+    // --- Boot Application ---
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('bookingDate').value = getTodayISO();
+      loadBookings();
+      renderSlotCards();
+      renderPlanCards();
+      updateSummary();
+      renderAdminDashboard();
+
+      // Generate Reception Desk QR Codes
+      const gymBookingUrl = window.location.href.split('#')[0] + '#book-slot';
+      renderQrToElement('heroPortalQr', gymBookingUrl, 115);
+      renderQrToElement('standeeQrCode', gymBookingUrl, 180);
+    });
+  </script>
+</body>
+</html>
